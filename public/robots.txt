@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /kuafor-randevu/admin.html
+
+# Alan adı alınınca bu adresi güncelleyin
+Sitemap: https://siborgafro.github.io/kuafor-randevu/sitemap.xml
