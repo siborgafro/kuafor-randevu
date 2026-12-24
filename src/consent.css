@@ -1,31 +1,20 @@
-/* Çerez / gizlilik paneli. Sitenin renk değişkenlerini kullanır. */
-.cc{position:fixed;left:0;right:0;bottom:0;z-index:90;padding:0 var(--gutter-r,16px) calc(12px + env(safe-area-inset-bottom,0px)) var(--gutter-l,16px);pointer-events:none}
+/* Çerez bildirimi: tek satır. Sitenin renk değişkenlerini kullanır. */
+.cc{position:fixed;left:0;right:0;bottom:0;z-index:54;background:var(--surface-2,#25211c);border-top:1px solid var(--line,#3b342c);color:var(--muted,#a6998a);font-family:var(--font-body,system-ui,sans-serif)}
 .cc[hidden]{display:none}
-.cc-in{pointer-events:auto;max-width:1100px;margin:0 auto;background:var(--surface-2,#25211c);border:1px solid var(--line,#3b342c);border-top:2px solid var(--brass,#c69c5d);border-radius:12px;padding:1.2rem 1.3rem;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1rem 2rem;align-items:center;box-shadow:0 -10px 40px rgba(0,0,0,.45);color:var(--fg,#efe6d8);font-family:var(--font-body,system-ui,sans-serif)}
-.cc h2{font-family:var(--font-display,Georgia,serif);font-weight:500;font-size:1.35rem;margin:0 0 .35rem}
-.cc p{margin:0;font-size:.88rem;line-height:1.55;color:var(--muted,#a6998a);max-width:62ch}
+.cc-in{max-width:1240px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:.8rem;padding:.35rem max(16px,env(safe-area-inset-right,0px)) calc(.35rem + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.cc p{margin:0;font-size:.82rem;line-height:1.4}
 .cc a{color:var(--fg,#efe6d8);text-underline-offset:2px}
-.cc a:hover{color:var(--brass,#c69c5d)}
-.cc-prefs{grid-column:1/-1;display:grid;gap:.5rem}
-.cc-prefs[hidden]{display:none}
-.cc-row{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:.7rem .9rem;border:1px solid var(--line,#3b342c);border-radius:8px;background:var(--bg,#13110f);cursor:pointer}
-.cc-row b{display:block;font-size:.9rem}
-.cc-row small{display:block;font-size:.8rem;color:var(--muted,#a6998a)}
-.cc-row input{width:20px;height:20px;accent-color:var(--brass,#c69c5d);flex:none}
-.cc-row input:disabled{opacity:.6}
-.cc-actions{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;justify-content:flex-end}
-.cc-btn{font:inherit;font-weight:600;font-size:.88rem;min-height:44px;padding:.6rem 1.15rem;border-radius:6px;cursor:pointer;background:var(--brass,#c69c5d);color:var(--brass-ink,#1a140c);border:1px solid var(--brass,#c69c5d);white-space:nowrap}
-.cc-btn:hover{background:var(--brass-hi,#d6ae70)}
-.cc-btn[hidden]{display:none}
-.cc-link{font:inherit;font-size:.85rem;background:none;border:0;color:var(--fg,#efe6d8);text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:.5rem .3rem;margin-right:auto}
-.cc-link:hover{color:var(--brass,#c69c5d)}
+.cc-btn{flex:none;font:inherit;font-weight:700;font-size:.85rem;min-height:40px;min-width:72px;padding:.4rem 1rem;border-radius:6px;cursor:pointer;background:transparent;color:var(--fg,#efe6d8);border:1px solid var(--brass,#c69c5d);touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;transition:scale 140ms cubic-bezier(.23,1,.32,1),opacity 140ms ease,background-color .15s}
+.cc-btn:active{scale:.97}
+@media (hover:hover) and (pointer:fine){.cc a:hover{color:var(--brass,#c69c5d)}.cc-btn:hover{background:var(--line,#3b342c)}}
 .cc :focus-visible{outline:2px solid var(--brass,#c69c5d);outline-offset:2px}
-body.cc-open .mcta{transform:translateY(110%)}
+body.cc-open{padding-bottom:56px}
+@media (prefers-reduced-motion:reduce){.cc-btn:active{scale:none;opacity:.7}}
 @media (max-width:760px){
-  .cc-in{grid-template-columns:1fr;padding:1rem;gap:.8rem}
-  .cc h2{font-size:1.2rem}
-  .cc p{font-size:.84rem}
-  .cc-actions{justify-content:stretch}
-  .cc-btn{flex:1 1 40%}
-  .cc-link{flex-basis:100%;text-align:left;margin:0}
+  /* alt randevu çubuğunun üstünde durur, onu gizlemez */
+  body:has(.mcta) .cc{bottom:calc(69px + env(safe-area-inset-bottom,0px))}
+  body:has(.mcta) .cc-in{padding-bottom:.35rem}
+  body.cc-open:has(.mcta){padding-bottom:128px}
+  body.cc-open:has(.mcta) .toast{bottom:calc(9rem + env(safe-area-inset-bottom,0px))}
+  body.in-booking .cc,body.menu-open .cc{display:none}
 }

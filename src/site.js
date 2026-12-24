@@ -13,7 +13,7 @@ const STEPS = ['Hizmet', 'Usta', 'Zaman', 'Bilgiler'];
 const SLOT_STEP = 30;      // başlangıç saatleri arası (dk)
 const LEAD_MIN = 30;       // bugünkü randevular için en az bu kadar sonrası
 const RANGE_DAYS = 14;     // takvimde gösterilen gün sayısı
-const PRIVACY_VERSION = '2026-11-28'; // kvkk.html sürümü; metin değişince güncelleyin
+const PRIVACY_VERSION = '2026-12-24'; // kvkk.html sürümü; metin değişince güncelleyin
 
 let SERVICES = [], STAFF = [], HOURS = {};
 let BUSY = [];             // { staff_id|null, s(ms), e(ms) }
@@ -94,7 +94,7 @@ function slotStarts(key) {
 }
 
 // ---------- durum ----------
-const blank = () => ({ step: 0, services: new Set(), staff: null, date: null, start: null, name: '', phone: '', note: '', ack: false, done: null, sending: false });
+const blank = () => ({ step: 0, services: new Set(), staff: null, date: null, datePicked: false, start: null, name: '', phone: '', note: '', ack: false, done: null, sending: false });
 const S = blank();
 const svcList = () => [...S.services].map(id => SERVICES.find(s => s.id === id)).filter(Boolean);
 const totalMin = () => svcList().reduce((t, s) => t + s.minutes, 0);
@@ -102,10 +102,17 @@ const totalPrice = () => svcList().reduce((t, s) => t + s.price, 0);
 const phoneOk = () => phoneValid(S.phone);
 const valid = [() => S.services.size > 0, () => !!S.staff, () => S.date !== null && S.start !== null, () => S.name.trim().length >= 2 && phoneOk() && S.ack];
 
+/** Seçili süre ve usta için boş başlangıç saati olan ilk gün (yoksa undefined). */
+const hasFree = key => { const cut = cutoff(key), len = totalMin(); return slotStarts(key).some(m => m >= cut && !!freeStaff(key, m, len, S.staff)); };
+function defaultDate(ds) {
+  if (S.datePicked && ds.includes(S.date)) return S.date;
+  return ds.find(hasFree) ?? ds.find(k => !isClosed(k)) ?? ds[0];
+}
+
 // ---------- sabit bölümler ----------
 function renderStatic() {
   $('#menu').innerHTML = SERVICES.map(s => `<li class="svc${s.featured ? ' feat' : ''}"><div class="svc-row"><h3>${esc(s.name)}</h3><span class="leader" aria-hidden="true"></span><span class="price">${tl(s.price)}</span></div><p>${esc(s.description)} <span class="dur">· ${s.minutes} dk</span></p></li>`).join('');
-  $('#team').innerHTML = STAFF.map((p, i) => `<article class="barber${i === 0 ? ' lead' : ''}">${p.photo ? `<img class="b-photo" src="${esc(p.photo)}" alt="${esc(p.name)}, salonda" width="896" height="1120" loading="lazy">` : `<div class="b-mono" aria-hidden="true">${esc(p.name[0] || '')}</div>`}<div class="b-info"><span class="role">${esc(p.role)}</span><h3>${esc(p.name)}</h3><p>${esc(p.bio)}</p><ul class="chips">${(p.tags || []).map(t => `<li>${esc(t)}</li>`).join('')}</ul><button class="btn btn-line btn-sm" type="button" data-book="${esc(p.id)}">${esc(p.name.split(' ')[0])} ile randevu</button></div></article>`).join('');
+  $('#team').innerHTML = STAFF.map((p, i) => `<article class="barber${i === 0 ? ' lead' : ''}">${p.photo ? `<figure class="b-media"><img class="b-photo" src="${esc(p.photo)}" alt="${esc(p.name)}, salonda" width="896" height="1120" loading="lazy">${DEMO ? '<figcaption>Temsili görsel</figcaption>' : ''}</figure>` : `<div class="b-mono" aria-hidden="true">${esc(p.name[0] || '')}</div>`}<div class="b-info"><span class="role">${esc(p.role)}</span><h3>${esc(p.name)}</h3><p>${esc(p.bio)}</p><ul class="chips">${(p.tags || []).map(t => `<li>${esc(t)}</li>`).join('')}</ul><button class="btn btn-line btn-sm" type="button" data-book="${esc(p.id)}">${esc(p.name.split(' ')[0])} ile randevu</button></div></article>`).join('');
   const today = dow(todayKey());
   $('#hours').innerHTML = [1, 2, 3, 4, 5, 6, 0].map(d => {
     const h = HOURS[d];
@@ -153,31 +160,59 @@ function renderStep() {
   }
   if (S.step === 2) {
     const ds = dayKeys();
-    if (S.date === null || !ds.includes(S.date)) S.date = ds.find(k => !isClosed(k)) ?? ds[0];
+    const day = defaultDate(ds);
+    if (day !== S.date) { S.date = day; S.start = null; }
     const closedNames = [0, 1, 2, 3, 4, 5, 6].filter(d => HOURS[d]?.closed).map(d => DAYS_LONG[d]);
     b.innerHTML = `<div class="step"><h3>Gün ve saat</h3><p class="hint"><span class="mono">${totalMin()} dk</span>lık randevu için uygun başlangıç saatleri.${closedNames.length ? ' ' + closedNames.join(', ') + ' kapalıyız.' : ''}</p><div class="dates" id="dates">${ds.map(k => { const closed = isClosed(k), { m, d } = dateParts(k); return `<button type="button" class="date ${S.date === k ? 'sel' : ''}" data-date="${k}" ${closed ? 'disabled' : ''} aria-label="${dayText(k)}${closed ? ' kapalı' : ''}"><span class="d">${closed ? 'Kapalı' : DAYS[dow(k)]}</span><span class="num">${d}</span><span class="m">${MONTHS[m - 1]}</span></button>`; }).join('')}</div><div id="slots"><div class="slots-loading">Boş saatler yükleniyor…</div></div></div>`;
-    b.querySelectorAll('.date').forEach(x => x.onclick = () => { S.date = x.dataset.date; S.start = null; b.querySelectorAll('.date.sel').forEach(y => y.classList.remove('sel')); x.classList.add('sel'); renderSlots(); soft(); });
+    b.querySelectorAll('.date').forEach(x => x.onclick = () => { S.datePicked = true; S.date = x.dataset.date; S.start = null; b.querySelectorAll('.date.sel').forEach(y => y.classList.remove('sel')); x.classList.add('sel'); renderSlots(); soft(); });
     const sel = b.querySelector('.date.sel');
     if (sel) { const box = $('#dates'); if (box.scrollWidth > box.clientWidth) box.scrollLeft = sel.offsetLeft - box.offsetLeft - 20; }
-    loadBusy().then(() => { if (S.step === 2 && !S.done) renderSlots(); }).catch(() => { $('#slots').innerHTML = '<div class="empty">Boş saatler yüklenemedi. Sayfayı yenileyip tekrar deneyin.</div>'; });
+    loadBusy().then(() => { if (S.step !== 2 || S.done) return; if (defaultDate(ds) !== S.date) { renderStep(); soft(); } else renderSlots(); }).catch(() => { $('#slots').innerHTML = '<div class="empty">Boş saatler yüklenemedi. Sayfayı yenileyip tekrar deneyin.</div>'; });
   }
   if (S.step === 3) {
     b.innerHTML = `<div class="step"><div class="m-review">${reviewRows()}</div><h3>İletişim bilgileriniz</h3><p class="hint">Yalnızca randevunuz için kullanılır, başka bir amaçla paylaşılmaz.</p><form class="form" id="infoForm" novalidate>
-      <div class="field"><label for="f-name">Ad soyad</label><input id="f-name" autocomplete="name" maxlength="80" value="${esc(S.name)}" placeholder="Örn. Ali Kaya" aria-describedby="e-name"><span class="err" id="e-name" aria-live="polite"></span></div>
+      <div class="field"><label for="f-name">Ad soyad</label><input id="f-name" autocomplete="name" maxlength="80" value="${esc(S.name)}" placeholder="Örn. Ali Kaya" enterkeyhint="next" aria-describedby="e-name"><span class="err" id="e-name" aria-live="polite"></span></div>
       <div class="field"><label for="f-phone">Cep telefonu</label><input id="f-phone" type="tel" inputmode="tel" autocomplete="tel" value="${esc(S.phone)}" placeholder="05xx xxx xx xx" aria-describedby="h-phone e-phone"><small id="h-phone">Randevunuzla ilgili bir değişiklik olursa bu numaradan ulaşırız. Yurt dışı numaralar için +ülke kodu ile yazın.</small><span class="err" id="e-phone" aria-live="polite"></span></div>
       <div class="field"><label for="f-note">Not (isteğe bağlı)</label><textarea id="f-note" rows="2" maxlength="300" placeholder="Örn. Sakal kısa kalsın">${esc(S.note)}</textarea><small>Lütfen sağlık bilgisi gibi özel nitelikli bilgi yazmayın.</small></div>
       <label class="ack"><input type="checkbox" id="f-ack" ${S.ack ? 'checked' : ''}><span>Kişisel verilerimin randevu için işlenmesine ilişkin <a href="kvkk.html" target="_blank" rel="noopener">KVKK Aydınlatma Metni</a>’ni okudum.</span></label>
+      <span class="ack-err" id="e-ack" aria-live="polite"></span>
       <button type="submit" hidden></button>
     </form></div>`;
     const fn = $('#f-name'), fp = $('#f-phone'), fo = $('#f-note');
-    fn.oninput = () => { S.name = fn.value; $('#e-name').textContent = ''; soft(); };
-    fp.oninput = () => { fp.value = fmtPhone(fp.value); S.phone = fp.value; $('#e-phone').textContent = ''; soft(); };
-    fp.onblur = () => { if (S.phone && !phoneOk()) $('#e-phone').textContent = ERRORS.invalid_phone; };
-    fn.onblur = () => { if (S.name && S.name.trim().length < 2) $('#e-name').textContent = 'Adınızı yazın.'; };
+    fn.oninput = () => { S.name = fn.value; mark('name', ''); soft(); };
+    fp.oninput = () => { fp.value = fmtPhone(fp.value); S.phone = fp.value; mark('phone', ''); soft(); };
+    fp.onblur = () => { if (S.phone && !phoneOk()) mark('phone', ERRORS.invalid_phone); };
+    fn.onblur = () => { if (S.name && S.name.trim().length < 2) mark('name', 'Adınızı yazın.'); };
     fo.oninput = () => { S.note = fo.value; };
-    $('#f-ack').onchange = e => { S.ack = e.target.checked; soft(); };
+    $('#f-ack').onchange = e => { S.ack = e.target.checked; mark('ack', ''); soft(); };
     $('#infoForm').onsubmit = e => { e.preventDefault(); next(); };
   }
+}
+
+/** Alan hatasını yazar ya da temizler. */
+function mark(field, msg) {
+  const input = $('#f-' + field), out = $('#e-' + field);
+  if (!input || !out) return;
+  out.textContent = msg;
+  if (msg) { input.setAttribute('aria-invalid', 'true'); input.setAttribute('aria-errormessage', 'e-' + field); }
+  else { input.removeAttribute('aria-invalid'); input.removeAttribute('aria-errormessage'); }
+}
+/** Eksikleri işaretler, ilk eksik alana gider. */
+function showErrors() {
+  const bad = [
+    ['name', S.name.trim().length >= 2, 'Adınızı yazın.'],
+    ['phone', phoneOk(), ERRORS.invalid_phone],
+    ['ack', S.ack, 'Devam etmek için aydınlatma metnini okuduğunuzu işaretleyin.'],
+  ].filter(([field, ok, msg]) => { mark(field, ok ? '' : msg); return !ok; });
+  if (!bad.length) return;
+  const el = $('#f-' + bad[0][0]);
+  el.focus({ preventScroll: true });
+  el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
+}
+/** Yeni adımda odağı başlığa taşır (klavye ve ekran okuyucu). */
+function focusStep() {
+  const h = $('#stepBody h3'); if (!h) return;
+  h.tabIndex = -1; h.focus({ preventScroll: true });
 }
 
 function renderSlots() {
@@ -198,7 +233,7 @@ function renderSlots() {
     return `<div class="slot-group"><h4>${label}<span>${n ? n + ' boş' : 'dolu'}</span></h4><div class="slots">${btns}</div></div>`;
   }).join('');
   box.innerHTML = any ? html : `<div class="empty">Bu gün için uygun saat kalmadı. Başka bir gün seçin${S.staff !== 'any' ? ' ya da ustayı "Fark etmez" yapın' : ''}.</div>`;
-  box.querySelectorAll('.slot:not([disabled])').forEach(x => x.onclick = () => { S.start = +x.dataset.m; box.querySelectorAll('.slot.sel').forEach(y => y.classList.remove('sel')); x.classList.add('sel'); soft(); });
+  box.querySelectorAll('.slot:not([disabled])').forEach(x => x.onclick = () => { S.datePicked = true; S.start = +x.dataset.m; box.querySelectorAll('.slot.sel').forEach(y => y.classList.remove('sel')); x.classList.add('sel'); soft(); });
 }
 
 function renderSummary() {
@@ -219,7 +254,7 @@ function renderNav() {
   $('#backBtn').style.visibility = S.step === 0 ? 'hidden' : 'visible';
   const nb = $('#nextBtn');
   nb.textContent = S.sending ? 'Gönderiliyor…' : S.step === 3 ? 'Onayla' : 'Devam';
-  nb.disabled = S.sending || !valid[S.step]();
+  nb.disabled = S.sending || (S.step < 3 && !valid[S.step]()); // son adımda basılınca eksik alan söylenir
 }
 function soft() { renderSummary(); renderNav(); renderStepper(); }
 function render() { renderStepper(); renderStep(); renderSummary(); renderNav(); }
@@ -230,8 +265,9 @@ function toPanel() {
 }
 
 async function next() {
-  if (S.sending || !valid[S.step]()) return;
-  if (S.step < 3) { S.step++; render(); toPanel(); return; }
+  if (S.sending) return;
+  if (!valid[S.step]()) { if (S.step === 3) showErrors(); return; }
+  if (S.step < 3) { S.step++; render(); toPanel(); focusStep(); return; }
   S.sending = true; renderNav();
   const { data, error } = await sb.rpc('book_appointment', {
     p_staff: S.staff,
@@ -254,26 +290,26 @@ async function next() {
       await loadCatalog().catch(() => {}); renderStatic(); S.services.clear(); S.step = 0; render();
     } else {
       renderNav();
-      if (/invalid_phone/.test(error.message || '')) $('#e-phone').textContent = msg;
-      if (/invalid_name/.test(error.message || '')) $('#e-name').textContent = msg;
+      if (/invalid_phone/.test(error.message || '')) mark('phone', msg);
+      if (/invalid_name/.test(error.message || '')) mark('name', msg);
     }
     return;
   }
   const at = fromISO(data.starts_at);
   S.done = { code: data.code, dayText: dayText(at.key), time: hhmm(at.min), staffName: staffName(data.staff_id) };
-  render(); toPanel();
+  render(); toPanel(); focusStep();
   loadBusy(true).then(updateNextSlot).catch(() => {});
 }
 
 $('#nextBtn').onclick = next;
-$('#backBtn').onclick = () => { if (S.step > 0 && !S.sending) { S.step--; render(); } };
-$('#stepper').addEventListener('click', e => { const t = e.target.closest('[data-go]'); if (t && !t.disabled) { S.step = +t.dataset.go; render(); } });
+$('#backBtn').onclick = () => { if (S.step > 0 && !S.sending) { S.step--; render(); focusStep(); } };
+$('#stepper').addEventListener('click', e => { const t = e.target.closest('[data-go]'); if (t && !t.disabled) { S.step = +t.dataset.go; render(); focusStep(); } });
 
 // ustadan randevu
 $('#team').addEventListener('click', e => {
   const t = e.target.closest('[data-book]'); if (!t) return;
   Object.assign(S, blank(), { staff: t.dataset.book });
-  render(); $('#panel').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+  render(); focusStep(); $('#panel').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
 });
 
 // en yakın boş saat (saç kesimi ya da ilk hizmet)

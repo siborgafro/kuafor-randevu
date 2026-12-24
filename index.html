@@ -27,6 +27,8 @@
   --gold-hi:#dcb96e;
   --gold-ink:#16110a;
   --err:#e89a85;
+  --field-line:#6f6655; /* form alanı çerçevesi: zemine karşı en az 3:1 */
+  --press:cubic-bezier(.23,1,.32,1);
   --brass:var(--gold);--brass-hi:var(--gold-hi);--brass-ink:var(--gold-ink);--tuff:#7a6646;
   --font-display:"Fraunces Variable","Fraunces",Georgia,serif;
   --font-body:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif;
@@ -46,7 +48,7 @@ img{display:block;max-width:100%;height:auto}
 .wrap{max-width:1240px;margin:0 auto;padding-inline:var(--gutter)}
 h1,h2,h3{font-family:var(--font-display);font-weight:400;line-height:1.05;margin:0;text-wrap:balance}
 h2{font-size:clamp(2.2rem,4.6vw,3.6rem);letter-spacing:-.01em}
-.kicker{font-size:.78rem;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .mono{font-variant-numeric:tabular-nums}
 .sample{display:inline-block;font-family:var(--font-body);font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--gold-ink);background:var(--gold);padding:.15rem .45rem;border-radius:4px;vertical-align:middle}
 .demo-bar{background:var(--surface-2);border-bottom:1px solid var(--line);font-size:.8rem;color:var(--muted);text-align:center;padding:.45rem var(--gutter)}
@@ -59,7 +61,7 @@ header.top{position:sticky;top:0;z-index:50;background:var(--bg);border-bottom:1
 .brand-sub{font-size:.66rem;letter-spacing:.24em;text-transform:uppercase;color:var(--muted);margin-top:.35rem}
 nav.links{display:flex;gap:2rem;font-size:.92rem}
 nav.links a{text-decoration:none;color:var(--muted);transition:color .15s}
-nav.links a:hover{color:var(--fg)}
+@media (hover:hover) and (pointer:fine){nav.links a:hover{color:var(--fg)}}
 .head-actions{display:flex;align-items:center;gap:.6rem}
 .menu-btn{display:none;width:44px;height:44px;border:1px solid var(--line);border-radius:6px;background:transparent;cursor:pointer;place-items:center}
 .menu-btn span,.menu-btn span::before,.menu-btn span::after{display:block;width:18px;height:1.5px;background:var(--fg);position:relative}
@@ -75,9 +77,9 @@ nav.links a:hover{color:var(--fg)}
 
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:.55rem;border-radius:6px;padding:.8rem 1.4rem;min-height:46px;font-weight:700;font-size:.92rem;text-decoration:none;cursor:pointer;border:1px solid transparent;transition:background-color .15s,border-color .15s,color .15s;white-space:nowrap}
 .btn-gold,.btn-brass{background:var(--gold);color:var(--gold-ink)}
-.btn-gold:hover,.btn-brass:hover{background:var(--gold-hi)}
+@media (hover:hover) and (pointer:fine){.btn-gold:hover,.btn-brass:hover{background:var(--gold-hi)}}
 .btn-line,.btn-ghost{border-color:var(--line);background:transparent;color:var(--fg)}
-.btn-line:hover,.btn-ghost:hover{border-color:var(--gold);color:var(--gold-hi)}
+@media (hover:hover) and (pointer:fine){.btn-line:hover,.btn-ghost:hover{border-color:var(--gold);color:var(--gold-hi)}}
 .btn[disabled]{opacity:.4;cursor:not-allowed}
 .btn svg{width:18px;height:18px;flex:none}
 .btn-sm{padding:.5rem 1rem;min-height:40px;font-size:.85rem}
@@ -85,11 +87,10 @@ nav.links a:hover{color:var(--fg)}
 .hero{border-bottom:1px solid var(--line)}
 .hero .wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:4rem;align-items:end;padding-block:5.5rem 0}
 .hero-text{padding-bottom:5.5rem;max-width:40rem}
-.hero h1{font-size:clamp(3rem,7vw,6.2rem);letter-spacing:-.02em;margin:1.2rem 0 1.6rem}
-.hero h1 em{font-style:italic;color:var(--gold)}
+.hero h1{font-size:clamp(3rem,7vw,6.2rem);letter-spacing:-.02em;margin:0 0 1.6rem}
 .hero .lead{font-size:1.12rem;color:var(--muted);max-width:34rem;margin:0 0 2.2rem}
 .actions{display:flex;gap:.7rem;flex-wrap:wrap}
-.next-slot{margin-top:2.4rem;display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;padding-top:1.4rem;border-top:1px solid var(--line)}
+.next-slot{margin-bottom:1.6rem;display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;padding-block:1.1rem;border-block:1px solid var(--line)}
 .next-slot .lbl{font-size:.8rem;color:var(--muted)}
 .next-slot .val{font-family:var(--font-display);font-size:1.35rem}
 .portrait{position:relative;margin:0;align-self:end}
@@ -143,6 +144,8 @@ nav.links a:hover{color:var(--fg)}
 .team{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:1.2rem;align-items:stretch}
 .barber{border:1px solid var(--line);border-radius:8px;background:var(--surface);overflow:hidden;display:flex;flex-direction:column}
 .barber.lead{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}
+.b-media{position:relative;margin:0}
+.b-media figcaption{position:absolute;left:.8rem;bottom:.8rem;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:.25rem .6rem;font-size:.8rem;color:var(--muted)}
 .b-photo{width:100%;height:100%;object-fit:cover;aspect-ratio:4/5}
 .b-mono{display:grid;place-items:center;flex:1;min-height:14rem;background:var(--surface-2);border-bottom:1px solid var(--line);font-family:var(--font-display);font-size:5rem;color:var(--gold)}
 .b-info{padding:1.8rem;display:flex;flex-direction:column;gap:.6rem}
@@ -163,10 +166,11 @@ nav.links a:hover{color:var(--fg)}
 #iletisim{padding-block:6rem 4rem}
 .contact{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4rem;align-items:start}
 .c-list{margin:0;display:grid;gap:1.6rem}
+.hours-title{font-family:var(--font-body);font-size:.95rem;font-weight:700;margin-bottom:.6rem}
 .c-list dt{font-size:.76rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:.3rem}
 .c-list dd{margin:0;font-family:var(--font-display);font-size:1.5rem}
 .c-list dd a{text-decoration:none;border-bottom:1px solid var(--line)}
-.c-list dd a:hover{border-color:var(--gold)}
+@media (hover:hover) and (pointer:fine){.c-list dd a:hover{border-color:var(--gold)}}
 .c-actions{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:2rem}
 .hours{width:100%;border-collapse:collapse;font-size:.95rem}
 .hours td{padding:.7rem 0;border-bottom:1px solid var(--line)}
@@ -177,13 +181,13 @@ footer.site{border-top:1px solid var(--line);padding-block:3rem calc(2rem + env(
 .f-row{display:flex;justify-content:space-between;gap:2rem;flex-wrap:wrap;align-items:flex-start}
 .f-row ul{list-style:none;margin:0;padding:0;display:flex;gap:1.4rem;flex-wrap:wrap}
 .f-row a{text-decoration:none}
-.f-row a:hover{color:var(--gold)}
+@media (hover:hover) and (pointer:fine){.f-row a:hover{color:var(--gold)}}
 .f-bottom{margin-top:2.4rem;padding-top:1.4rem;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
 .f-legal{display:flex;flex-wrap:wrap;gap:.4rem 1.2rem}
 .f-legal a,.f-legal button{color:var(--muted);text-decoration:none;background:none;border:0;padding:0;font:inherit;cursor:pointer}
-.f-legal a:hover,.f-legal button:hover{color:var(--gold)}
+@media (hover:hover) and (pointer:fine){.f-legal a:hover,.f-legal button:hover{color:var(--gold)}}
 .link-btn{background:none;border:0;padding:0;cursor:pointer;color:inherit;font:inherit}
-.link-btn:hover{color:var(--gold)}
+@media (hover:hover) and (pointer:fine){.link-btn:hover{color:var(--gold)}}
 
 .mcta{display:none}
 .toast{position:fixed;left:50%;bottom:calc(1.5rem + env(safe-area-inset-bottom,0px));transform:translate(-50%,.5rem);background:var(--surface-2);border:1px solid var(--gold);color:var(--fg);padding:.7rem 1.1rem;border-radius:6px;font-size:.88rem;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:80;max-width:calc(100% - 32px)}
@@ -204,8 +208,10 @@ footer.site{border-top:1px solid var(--line);padding-block:3rem calc(2rem + env(
   :root{--header-h:62px}
   .brand-name{font-size:1.1rem;letter-spacing:.1em}
   header.top .head-actions .btn{display:none}
-  .hero .wrap{grid-template-columns:1fr;padding-block:2.6rem 0;gap:0}
+  .hero .wrap{grid-template-columns:1fr;padding-block:1.6rem 0;gap:0}
   .hero-text{padding-bottom:2.4rem}
+  .hero h1{font-size:2.5rem;margin-bottom:1rem}
+  .hero .lead{margin-bottom:1.2rem}
   .hero .actions .btn{flex:1}
   .portrait img{aspect-ratio:1/1;object-position:50% 20%}
   .facts ul{grid-template-columns:1fr 1fr}
@@ -278,16 +284,15 @@ footer.site{border-top:1px solid var(--line);padding-block:3rem calc(2rem + env(
   <section class="hero">
     <div class="wrap">
       <div class="hero-text">
-        <div class="kicker">Erkek kuaförü · Nevşehir</div>
-        <h1>Kesim, <em>yüzünüzün</em> hattından başlar.</h1>
+        <h1>Kesim, yüzünüzün hattından başlar.</h1>
         <p class="lead">İmza kesimimiz kafa yapınıza ve saçınızın çıkış yönüne göre planlanır, evde de kendiliğinden yerine oturur.</p>
-        <div class="actions">
-          <a class="btn btn-gold" href="#randevu">Randevu al</a>
-          <a class="demo-link btn btn-line" href="#iletisim" data-what="WhatsApp"><svg aria-hidden="true"><use href="#ic-wa"/></svg>WhatsApp'tan yaz</a>
-        </div>
         <div class="next-slot" id="nextSlot">
           <div class="txt"><div class="lbl">En yakın boş saat</div><div class="val" id="nextSlotVal">Hesaplanıyor…</div></div>
           <button class="btn btn-line btn-sm" id="nextSlotBtn" type="button">Bu saati ayır <svg aria-hidden="true"><use href="#ic-arrow"/></svg></button>
+        </div>
+        <div class="actions">
+          <a class="btn btn-gold" href="#randevu">Randevu al</a>
+          <a class="demo-link btn btn-line" href="#iletisim" data-what="WhatsApp"><svg aria-hidden="true"><use href="#ic-wa"/></svg>WhatsApp'tan yaz</a>
         </div>
       </div>
       <figure class="portrait">
@@ -309,8 +314,8 @@ footer.site{border-top:1px solid var(--line);padding-block:3rem calc(2rem + env(
   <section class="approach" id="yaklasim">
     <div class="wrap">
       <div class="reveal">
-        <div class="kicker">Yaklaşım</div>
-        <blockquote>“İyi kesim, salondan çıkınca değil ertesi sabah belli olur.”<footer>Levent Yaman</footer></blockquote>
+        <h2 class="sr-only">Yaklaşım</h2>
+        <blockquote>“İyi kesim, salondan çıkınca değil ertesi sabah belli olur.”<footer>Levent Yaman · örnek metin</footer></blockquote>
         <ol class="steps">
           <li><h3>Analiz</h3><p>Baş derisine ve saç yapısına bakılır. Kesim buna göre planlanır.</p></li>
           <li><h3>Kesim</h3><p>Saçın çıkış yönü ve kafa yapısı izlenir; fade geçişleri yüz hattına göre ayarlanır.</p></li>
@@ -327,7 +332,7 @@ footer.site{border-top:1px solid var(--line);padding-block:3rem calc(2rem + env(
   <section id="hizmetler">
     <div class="wrap">
       <div class="sec-head reveal">
-        <div><div class="kicker">Fiyat listesi</div><h2>Hizmetler</h2></div>
+        <h2>Hizmetler</h2>
         <p>Süreler takvimde size ayrılan zamandır. Birden fazla hizmeti tek randevuda birleştirebilirsiniz.</p>
       </div>
       <ul class="menu" id="menu"></ul>
@@ -340,7 +345,7 @@ footer.site{border-top:1px solid var(--line);padding-block:3rem calc(2rem + env(
 
   <section id="isler">
     <div class="wrap sec-head reveal">
-      <div><div class="kicker">Salondan</div><h2>Son işler</h2></div>
+      <h2>Son işler</h2>
       <p>Görseller temsilidir, yapay zekâyla üretildi.</p>
     </div>
     <div class="strip" tabindex="0" role="region" aria-label="Son işler, yatay kaydırılır">
@@ -359,7 +364,7 @@ footer.site{border-top:1px solid var(--line);padding-block:3rem calc(2rem + env(
   <section id="ekip">
     <div class="wrap">
       <div class="sec-head reveal">
-        <div><div class="kicker">Ekip</div><h2>Koltukta kim var</h2></div>
+        <h2>Koltukta kim var</h2>
         <p>Ustanızı seçebilir ya da en yakın boş saati size bırakabilirsiniz.</p>
       </div>
       <div class="team" id="team"></div>
@@ -369,7 +374,7 @@ footer.site{border-top:1px solid var(--line);padding-block:3rem calc(2rem + env(
   <section id="randevu">
     <div class="wrap">
       <div class="sec-head">
-        <div><div class="kicker">Dört adımda</div><h2>Randevu al</h2></div>
+        <h2>Randevu al</h2>
         <p>Hizmeti, ustayı ve saati seçin. Randevu kodunuz onay ekranında görünür; gerekirse bu kodla iptal edebilirsiniz.</p>
       </div>
       <div class="booking">
@@ -390,7 +395,7 @@ footer.site{border-top:1px solid var(--line);padding-block:3rem calc(2rem + env(
   <section id="iletisim">
     <div class="wrap">
       <div class="sec-head reveal">
-        <div><div class="kicker">Bize ulaşın</div><h2>İletişim</h2></div>
+        <h2>İletişim</h2>
       </div>
       <div class="contact">
         <div>
@@ -406,7 +411,7 @@ footer.site{border-top:1px solid var(--line);padding-block:3rem calc(2rem + env(
           </div>
         </div>
         <div>
-          <div class="kicker" style="margin-bottom:.8rem">Çalışma saatleri</div>
+          <h3 class="hours-title">Çalışma saatleri</h3>
           <table class="hours" id="hours"></table>
         </div>
       </div>
@@ -425,7 +430,7 @@ footer.site{border-top:1px solid var(--line);padding-block:3rem calc(2rem + env(
         <li><button class="link-btn" type="button" data-open-cancel>Randevumu iptal et</button></li>
       </ul>
     </div>
-    <div class="f-bottom"><span>© Perdah Erkek Kuaförü</span><span class="f-legal"><a href="kvkk.html">KVKK Aydınlatma Metni</a><a href="cerez-politikasi.html">Çerez Politikası</a><button type="button" data-consent-open>Çerez tercihleri</button></span></div>
+    <div class="f-bottom"><span>© Perdah Erkek Kuaförü</span><span class="f-legal"><a href="kvkk.html">KVKK Aydınlatma Metni</a><a href="cerez-politikasi.html">Çerez Politikası</a><button type="button" data-consent-open>Çerez bildirimi</button></span></div>
   </div>
 </footer>
 

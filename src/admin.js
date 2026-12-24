@@ -1,4 +1,5 @@
 import './fonts.js';
+import '@fontsource-variable/fraunces/opsz.css';
 import { sb, DEMO } from './supabase.js';
 import { resetDemo } from './demo-db.js';
 import {
@@ -158,7 +159,8 @@ async function viewCal(v) {
     }).join('');
     const blocks = live.filter(a => a.staff_id === id).map(a => {
       const s = fromISO(a.starts_at).min, len = (Date.parse(a.ends_at) - Date.parse(a.starts_at)) / 6e4;
-      return `<button type="button" class="cal-block ${a.status}" data-id="${a.id}" style="top:${(s - from) * PX + 1}px;height:${Math.max(20, len * PX - 2)}px"><span class="t">${hhmm(s)}–${hhmm(s + len)}</span><b>${esc(a.customer_name)}</b><span class="s">${a.service_ids.map(svcName).map(esc).join(', ')}</span></button>`;
+      const size = len < 45 ? ' short' : len < 60 ? ' mid' : '';
+      return `<button type="button" class="cal-block ${a.status}${size}" title="${hhmm(s)}–${hhmm(s + len)} · ${esc(a.customer_name)} · ${a.service_ids.map(svcName).map(esc).join(', ')}" data-id="${a.id}" style="top:${(s - from) * PX + 1}px;height:${Math.max(20, len * PX - 2)}px"><span class="t">${size === ' short' ? hhmm(s) : `${hhmm(s)}–${hhmm(s + len)}`}</span><b>${esc(a.customer_name)}</b><span class="s">${a.service_ids.map(svcName).map(esc).join(', ')}</span></button>`;
     }).join('');
     return `<div class="cal-col" data-staff="${esc(id)}" style="height:${H}px">${lines}${brk}${offBlocks}${blocks}${nowLine}</div>`;
   }).join('');
@@ -312,7 +314,7 @@ async function viewList(v) {
     if (s.key !== lastDay) { lastDay = s.key; html += `<div class="day-sep">${dayText(s.key, true)}${s.key === t || s.key === addDays(t, 1) ? ' · ' + dayText(s.key) : ''}</div>`; }
     html += `<div class="row" data-id="${r.id}">
       <div class="when">${hhmm(s.min)}<small>${len} dk</small></div>
-      <div class="who"><b>${esc(r.customer_name)}</b>${r.customer_phone ? `<a class="demo-link" href="#iletisim" data-what="Arama">${esc(fmtPhone(r.customer_phone))}</a>` : ''}</div>
+      <div class="who"><button type="button" class="row-open" aria-haspopup="dialog"><b>${esc(r.customer_name)}</b></button>${r.customer_phone ? `<a class="demo-link" href="#iletisim" data-what="Arama">${esc(fmtPhone(r.customer_phone))}</a>` : ''}</div>
       <div class="what"><b>${esc(staffName(r.staff_id))}</b> · ${r.service_ids.map(svcName).map(esc).join(', ')} · <span class="mono">${tl(r.price)}</span></div>
       <div class="st"><span class="badge ${r.status}">${STATUS[r.status]}</span></div>
       <div class="act"><button class="btn btn-ghost btn-sm" type="button">Aç</button></div>

@@ -11,7 +11,7 @@
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:16px;line-height:1.7;-webkit-font-smoothing:antialiased}
 a{color:var(--fg);text-underline-offset:3px}
-a:hover{color:var(--brass)}
+@media (hover:hover) and (pointer:fine){a:hover{color:var(--brass)}}
 :focus-visible{outline:2px solid var(--brass);outline-offset:3px;border-radius:4px}
 .top{border-bottom:1px solid var(--line);position:sticky;top:0;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);z-index:10}
 .top .in{max-width:820px;margin:0 auto;padding:.8rem var(--gutter-r) .8rem var(--gutter-l);display:flex;justify-content:space-between;align-items:center;gap:1rem}
@@ -37,8 +37,15 @@ th{font-family:var(--font-mono);font-size:.72rem;letter-spacing:.12em;text-trans
 tr:last-child td{border-bottom:0}
 code{font-family:var(--font-mono);font-size:.85em;background:var(--surface-2);padding:.1rem .35rem;border-radius:4px}
 .btn{display:inline-flex;align-items:center;gap:.4rem;min-height:44px;padding:.6rem 1.15rem;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--fg);font:inherit;font-weight:600;font-size:.9rem;cursor:pointer}
-.btn:hover{border-color:var(--brass)}
+@media (hover:hover) and (pointer:fine){.btn:hover{border-color:var(--brass)}}
 footer{border-top:1px solid var(--line);font-size:.82rem;color:var(--muted)}
 footer .in{max-width:820px;margin:0 auto;padding:1.4rem var(--gutter-r) calc(1.6rem + env(safe-area-inset-bottom,0px)) var(--gutter-l);display:flex;flex-wrap:wrap;gap:.6rem 1.4rem}
 footer a,footer button{color:var(--muted);background:none;border:0;padding:0;font:inherit;cursor:pointer;text-decoration:none}
-footer a:hover,footer button:hover{color:var(--brass)}
+@media (hover:hover) and (pointer:fine){footer a:hover,footer button:hover{color:var(--brass)}}
+
+html{-webkit-tap-highlight-color:transparent}
+a,button{touch-action:manipulation}
+button{-webkit-user-select:none;user-select:none}
+.btn,.back,footer a,footer button{transition:scale 140ms cubic-bezier(.23,1,.32,1),opacity 140ms ease,border-color .15s,color .15s}
+:is(.btn,.back,footer a,footer button):active{scale:.97}
+@media (prefers-reduced-motion:reduce){:is(.btn,.back,footer a,footer button):active{scale:none;opacity:.7}}
