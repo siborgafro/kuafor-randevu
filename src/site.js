@@ -399,7 +399,7 @@ function renderOffline() {
 
 // ---------- başlat ----------
 (async function init() {
-  if (DEMO) $('.demo-bar').innerHTML = '<b>Deneme sürümü</b> · Fiyatlar örnektir, randevular salona gitmez. <a href="admin.html">Paneli aç</a>';
+  if (!DEMO) $('.demo-bar').innerHTML = '<b>Taslak</b> · Fiyatlar örnektir, site deneme aşamasında.'; // deneme metni index.html'de: sonradan uzayıp sayfayı kaydırmasın
   initConsent();
   $('#nextSlotVal').textContent = 'Hesaplanıyor…';
   $('#nextSlotBtn').disabled = true;

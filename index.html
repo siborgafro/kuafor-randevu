@@ -87,7 +87,9 @@ nav.links a{text-decoration:none;color:var(--muted);transition:color .15s}
 .hero{border-bottom:1px solid var(--line)}
 .hero .wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:4rem;align-items:end;padding-block:5.5rem 0}
 .hero-text{padding-bottom:5.5rem;max-width:40rem}
-.hero h1{font-size:clamp(3rem,7vw,6.2rem);letter-spacing:-.02em;margin:0 0 1.6rem}
+/* Yazı tipi inene kadar benzer genişlikte yedek: satır sayısı değişmez, sayfa kaymaz */
+@font-face{font-family:"Fraunces Yedek";src:local("Georgia");size-adjust:86%}
+.hero h1{font-family:"Fraunces Variable","Fraunces Yedek",Georgia,serif;font-size:clamp(3rem,7vw,6.2rem);letter-spacing:-.02em;margin:0 0 1.6rem}
 .hero .lead{font-size:1.12rem;color:var(--muted);max-width:34rem;margin:0 0 2.2rem}
 .actions{display:flex;gap:.7rem;flex-wrap:wrap}
 .next-slot{margin-bottom:1.6rem;display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;padding-block:1.1rem;border-block:1px solid var(--line)}
@@ -213,6 +215,7 @@ footer.site{border-top:1px solid var(--line);padding-block:3rem calc(2rem + env(
   .hero h1{font-size:2.5rem;margin-bottom:1rem}
   .hero .lead{margin-bottom:1.2rem}
   .hero .actions .btn{flex:1}
+  .next-slot{flex-direction:column;align-items:flex-start}
   .portrait img{aspect-ratio:1/1;object-position:50% 20%}
   .facts ul{grid-template-columns:1fr 1fr}
   .facts li,.facts li + li{padding:1.1rem 0;border-left:0}
@@ -247,7 +250,7 @@ footer.site{border-top:1px solid var(--line);padding-block:3rem calc(2rem + env(
   </defs>
 </svg>
 
-<div class="demo-bar"><b>Taslak</b> · Fiyatlar örnektir, site deneme aşamasında.</div>
+<div class="demo-bar"><b>Deneme sürümü</b> · Fiyatlar örnektir, randevular salona gitmez. <a href="admin.html">Paneli aç</a></div>
 
 <header class="top" id="header">
   <div class="wrap bar">

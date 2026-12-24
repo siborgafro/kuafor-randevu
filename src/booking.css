@@ -114,6 +114,12 @@
   .date{flex:none;width:58px;scroll-snap-align:start}
 }
 
+@media (max-width: 359px){
+  /* özet, düğmelerin arasına sığmaz: üstlerinde kendi satırına çıkar */
+  .step-nav{flex-wrap:wrap}
+  .nav-sum{order:-1;flex:1 0 100%}
+}
+
 /* index.html içindeki "#randevu .date/.slot" zemini seçili rengi eziyordu: yazı koyu zeminde kayboluyordu */
 #randevu .date.sel,#randevu .slot.sel{background:var(--brass)}
 
